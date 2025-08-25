@@ -1,6 +1,8 @@
 package com.gabriel.draw.controller;
 
 import com.gabriel.draw.model.Line;
+import com.gabriel.draw.model.Rectangle;
+import com.gabriel.draw.model.Ellipse;
 import com.gabriel.drawfx.DrawMode;
 import com.gabriel.drawfx.ShapeMode;
 import com.gabriel.draw.view.DrawingView;
@@ -34,23 +36,40 @@ public class DrawingController  implements MouseListener, MouseMotionListener {
     public void mousePressed(MouseEvent e) {
         Point start;
         if(appService.getDrawMode() == DrawMode.Idle) {
-            if(appService.getShapeMode() == ShapeMode.Line) {
+            ShapeMode mode = appService.getShapeMode();
+            if(mode != null) {
                 start = e.getPoint();
-
-                currentShape = new Line(start,start);
-                currentShape.getRendererService().render(drawingView.getGraphics(), currentShape,false );
-                appService.setDrawMode(DrawMode.MousePressed);
-
             }
+            else {
+                return;
+            }
+            switch (mode) {
+                case Line:
+                    currentShape = new Line(start,start);
+                    break;
+                case Rectangle:
+                    currentShape = new Rectangle(start,start);
+                    break;
+                case Ellipse:
+                    currentShape = new Ellipse(start,start);
+                    break;
+                default:
+                    break;
+            }
+
+            appService.setDrawMode(DrawMode.MousePressed);
         }
     }
 
     @Override
     public void mouseReleased(MouseEvent e) {
          if(appService.getDrawMode() == DrawMode.MousePressed){
-             if(appService.getShapeMode() == ShapeMode.Line) {
+             if (appService.getShapeMode() != null) {
                  end = e.getPoint();
+                 appService.scale(currentShape, end);
                  appService.create(currentShape);
+                 drawingView.repaint();
+                 currentShape.getRendererService().render(drawingView.getGraphics(), currentShape, false);
                  appService.setDrawMode(DrawMode.Idle);
              }
          }
@@ -69,7 +88,7 @@ public class DrawingController  implements MouseListener, MouseMotionListener {
     @Override
     public void mouseDragged(MouseEvent e) {
         if(appService.getDrawMode() == DrawMode.MousePressed) {
-            if (appService.getShapeMode() == ShapeMode.Line) {
+            if (appService.getShapeMode() != null) {
                 end = e.getPoint();
                 currentShape.getRendererService().render(drawingView.getGraphics(), currentShape,true );
                 appService.scale(currentShape,end);

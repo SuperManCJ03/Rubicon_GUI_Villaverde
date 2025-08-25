@@ -5,6 +5,7 @@ import com.gabriel.draw.controller.DrawingWindowController;
 import com.gabriel.drawfx.model.Drawing;
 import com.gabriel.drawfx.model.Shape;
 import com.gabriel.drawfx.service.AppService;
+import lombok.Data;
 
 import javax.swing.*;
 import java.awt.*;
@@ -20,6 +21,7 @@ public class DrawingView extends JPanel {
 
     @Override
     public void paint(Graphics g) {
+        super.paintComponent(g);
         Drawing drawing = (Drawing) appService.getModel();
         for(Shape shape : drawing.getShapes()){
             shape.getRendererService().render(g, shape, false);
