@@ -10,4 +10,12 @@ public class Drawing {
     public Drawing(){
         shapes = new ArrayList<>();
     }
+
+    public List<Shape> getShapes() {
+        return shapes;
+    }
+
+    public void setShapes(List<Shape> shapes) {
+        this.shapes = shapes;
+    }
 }
